@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">Midterm</string>
+    <string name="cinema_heading">Phòng chiếu</string>
+    <string name="cinema_summary">%1$d ghế · %2$d hàng</string>
+    <string name="cinema_screen">MÀN CHIẾU</string>
+    <string name="cinema_legend">Chú thích</string>
+    <string name="cinema_details">Chi tiết ghế</string>
+    <string name="cinema_standard">Ghế thường</string>
+    <string name="cinema_vip">VIP</string>
+    <string name="cinema_couple">Ghế đôi</string>
+    <string name="cinema_available">Trống</string>
+    <string name="cinema_booked">Đã đặt</string>
+    <string name="cinema_selected">Đang chọn</string>
+    <string name="cinema_content_description">Sơ đồ phòng chiếu, %1$d ghế từ hàng A đến L. Hàng A đến G là ghế thường, H đến J là ghế VIP, K và L là ghế đôi. Dấu nhân biểu thị ghế đã đặt và dấu tích biểu thị ghế đang chọn.</string>
 </resources>
