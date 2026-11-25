@@ -6,3 +6,6 @@
 | 24/11/2026 | Hãy viết file AGENTS.md thích hợp để hỗ trợ tôi thực hiện đi | Tạo `AGENTS.md` với yêu cầu kỹ thuật và cách kiểm tra từng mốc. |
 | 24/11/2026 | Tạo file là AI-USAGE.md để ghi lại quá trình sử dụng AI và yêu cầu AGENS.md ghi lại | Tạo nhật ký sử dụng Codex. |
 | 24/11/2026 | Sửa file AI-USAGE theo format date, prompt, result ngắn gọn | Chuyển nhật ký sang bảng ba cột. |
+| 25/11/2026 | Hướng dẫn tôi thực hiện giai đoạn 1 đi | Hướng dẫn tạo dữ liệu 154 ghế, vẽ sơ đồ trên một Canvas và kiểm tra góc nhìn ban đầu. |
+| 25/11/2026 | Gợi ý màu ghế và màu số hiệu ghế dễ nhìn hơn đi | Đề xuất ghế VIP đã đặt màu xám tối viền vàng trầm và chỉnh ghế đang chọn sang nền xanh ngọc đậm với số trắng theo góp ý. |
+| 25/11/2026 | Sửa lỗi không chạy được app trong Android Studio | Sửa lỗi thiếu `jlink.exe` bằng cách chuyển Gradle sang JetBrains JDK 25, rồi xác nhận Run mở được app trên emulator. |
