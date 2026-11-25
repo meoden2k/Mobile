@@ -6,20 +6,24 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
-public final class CinemaMapView extends View {
+public final class CinemaMapView extends View implements MapGestures.Listener {
     private enum SeatStatus { AVAILABLE, BOOKED, SELECTED }
 
     private static final float PORTRAIT_WIDTH = 360f;
     private static final float PORTRAIT_HEIGHT = 568f;
     private static final float LANDSCAPE_WIDTH = 680f;
     private static final float LANDSCAPE_HEIGHT = 415f;
+    private static final float LABEL_ZOOM = 2f;
 
     private static final int PANEL = 0xFF101722;
     private static final int TEXT = 0xFFF3F7FB;
@@ -38,7 +42,10 @@ public final class CinemaMapView extends View {
     private final Paint shapePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path screenCurve = new Path();
-    private final List<Seat> seats;
+    private final CinemaLayout cinema = CinemaLayout.createDemo();
+    private final List<Seat> seats = cinema.seats;
+    private final MapViewport viewport = new MapViewport(14f, 78f, 340f, 393f);
+    private final MapGestures gestures;
     private final Seat[] detailSeats;
     private final String[] rowLabels = new String[CinemaLayout.ROWS.length()];
     private final String heading;
@@ -54,17 +61,18 @@ public final class CinemaMapView extends View {
     private final String selectedLabel;
 
     private Set<String> selectedSeatIds = Collections.emptySet();
+    private Consumer<Seat> seatTapListener;
+    private Seat tappedSeat;
     private boolean landscape;
     private float worldWidth;
     private float worldHeight;
-    private float scale;
-    private float offsetX;
-    private float offsetY;
+    private float frameScale;
+    private float frameX;
+    private float frameY;
 
     public CinemaMapView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        CinemaLayout cinema = CinemaLayout.createDemo();
-        seats = cinema.seats;
+        gestures = new MapGestures(viewport, this, ViewConfiguration.get(context).getScaledTouchSlop());
         detailSeats = new Seat[]{
                 cinema.findSeat("A07"), cinema.findSeat("H05"), cinema.findSeat("H08")
         };
@@ -83,7 +91,7 @@ public final class CinemaMapView extends View {
         availableLabel = context.getString(R.string.cinema_available);
         bookedLabel = context.getString(R.string.cinema_booked);
         selectedLabel = context.getString(R.string.cinema_selected);
-        setContentDescription(context.getString(R.string.cinema_content_description, seats.size()));
+        updateContentDescription();
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
 
         shapePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -96,8 +104,18 @@ public final class CinemaMapView extends View {
     void setSelectedSeatIds(Set<String> seatIds) {
         if (!selectedSeatIds.equals(seatIds)) {
             selectedSeatIds = new HashSet<>(seatIds);
+            updateContentDescription();
             invalidate();
         }
+    }
+
+    void setOnSeatTapListener(Consumer<Seat> listener) {
+        seatTapListener = listener;
+    }
+
+    private void updateContentDescription() {
+        setContentDescription(getResources().getString(
+                R.string.cinema_content_description, seats.size(), selectedSeatIds.size()));
     }
 
     @Override
@@ -107,21 +125,54 @@ public final class CinemaMapView extends View {
         worldWidth = landscape ? LANDSCAPE_WIDTH : PORTRAIT_WIDTH;
         worldHeight = landscape ? LANDSCAPE_HEIGHT : PORTRAIT_HEIGHT;
         float margin = 8f * getResources().getDisplayMetrics().density;
-        scale = Math.min((width - 2f * margin) / worldWidth, (height - 2f * margin) / worldHeight);
-        offsetX = (width - worldWidth * scale) / 2f;
-        offsetY = (height - worldHeight * scale) / 2f;
+        frameScale = Math.min((width - 2f * margin) / worldWidth,
+                (height - 2f * margin) / worldHeight);
+        frameX = (width - worldWidth * frameScale) / 2f;
+        frameY = (height - worldHeight * frameScale) / 2f;
+        gestures.reset();
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        return frameScale > 0f && gestures.handle(event, frameX, frameY, frameScale);
+    }
+
+    @Override
+    public void onViewportChanged() {
+        postInvalidateOnAnimation();
+    }
+
+    @Override
+    public void onMapTap(float worldX, float worldY) {
+        tappedSeat = cinema.seatAt(worldX, worldY);
+        if (tappedSeat != null && !tappedSeat.booked) {
+            performClick();
+        }
+        tappedSeat = null;
+    }
+
+    @Override
+    public boolean performClick() {
+        boolean handled = super.performClick();
+        if (tappedSeat != null && seatTapListener != null) {
+            seatTapListener.accept(tappedSeat);
+            return true;
+        }
+        return handled;
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (scale <= 0f) {
+        if (frameScale <= 0f) {
             return;
         }
         canvas.save();
-        canvas.translate(offsetX, offsetY);
-        canvas.scale(scale, scale);
+        canvas.translate(frameX, frameY);
+        canvas.scale(frameScale, frameScale);
         drawPanel(canvas);
+        drawText(canvas, heading, 21f, 46f, 27f, TEXT, false);
+        drawText(canvas, roomSummary, 21f, 67f, 13f, MUTED_TEXT, false);
         drawMap(canvas);
         if (landscape) {
             drawLine(canvas, 351f, 26f, 351f, 389f, 1f, DIVIDER);
@@ -146,8 +197,10 @@ public final class CinemaMapView extends View {
     }
 
     private void drawMap(Canvas canvas) {
-        drawText(canvas, heading, 21f, 46f, 27f, TEXT, false);
-        drawText(canvas, roomSummary, 21f, 67f, 13f, MUTED_TEXT, false);
+        canvas.save();
+        canvas.clipRect(viewport.left, viewport.top, viewport.right, viewport.bottom);
+        canvas.translate(viewport.offsetX(), viewport.offsetY());
+        canvas.scale(viewport.scale(), viewport.scale());
         drawText(canvas, screenLabel, 185f, 99f, 11f, SCREEN, true);
         shapePaint.setStyle(Paint.Style.STROKE);
         shapePaint.setStrokeWidth(9f);
@@ -161,11 +214,13 @@ public final class CinemaMapView extends View {
             drawText(canvas, rowLabels[row], 24f, CinemaLayout.rowTop(row) + 11f,
                     10f, MUTED_TEXT, false);
         }
+        boolean showIds = viewport.scale() >= LABEL_ZOOM;
         for (int index = 0; index < seats.size(); index++) {
             Seat seat = seats.get(index);
             drawSeat(canvas, seat.type, statusOf(seat), seat.left, seat.top,
-                    seat.width, CinemaLayout.SEAT_HEIGHT, null);
+                    seat.width, CinemaLayout.SEAT_HEIGHT, showIds ? seat.id : null);
         }
+        canvas.restore();
     }
 
     private void drawLegend(Canvas canvas, float left, float top) {
@@ -219,7 +274,8 @@ public final class CinemaMapView extends View {
         boolean selected = status == SeatStatus.SELECTED;
         float right = left + width;
         float bottom = top + height;
-        float radius = height > 20f ? 7f : 3.5f;
+        boolean large = height > 20f;
+        float radius = large ? 7f : CinemaLayout.SEAT_CORNER_RADIUS;
         float center = left + width / 2f;
         int vipDetail = booked ? BOOKED_VIP : VIP;
         shapePaint.setStyle(Paint.Style.FILL);
@@ -234,27 +290,38 @@ public final class CinemaMapView extends View {
         }
 
         int backrest = vip ? vipDetail : booked ? DIVIDER : 0xFF9AAAC0;
-        float backrestY = top + (label == null ? 2.8f : 5.5f);
+        float backrestY = top + (large ? 5.5f : 2.8f);
         if (type == Seat.Type.COUPLE) {
             drawLine(canvas, left + width * .16f, backrestY, center - 2f, backrestY, 1.1f, backrest);
             drawLine(canvas, center + 2f, backrestY, right - width * .16f, backrestY, 1.1f, backrest);
         } else {
             float halfBackrest = width * .23f;
             drawLine(canvas, center - halfBackrest, backrestY, center + halfBackrest, backrestY,
-                    label == null ? 1.1f : 1.6f, backrest);
+                    large ? 1.6f : 1.1f, backrest);
         }
 
         if (label != null) {
-            drawText(canvas, label, center, top + 24f, 13f, booked ? MUTED_TEXT : WHITE, true);
+            drawText(canvas, label, center, top + (large ? 24f : 11.8f),
+                    large ? 13f : 5.6f, booked ? MUTED_TEXT : WHITE, true);
+            if (!large) {
+                drawStatusMark(canvas, status, right - 3f, top + 3.8f, .48f);
+                return;
+            }
         }
-        float iconX = label == null ? center : right - 7f;
-        float iconY = label == null ? top + height * .65f : bottom - 7f;
-        if (booked) {
-            drawLine(canvas, iconX - 2f, iconY - 2f, iconX + 2f, iconY + 2f, 1.1f, MUTED_TEXT);
-            drawLine(canvas, iconX - 2f, iconY + 2f, iconX + 2f, iconY - 2f, 1.1f, MUTED_TEXT);
-        } else if (selected) {
-            drawLine(canvas, iconX - 2.5f, iconY, iconX - .5f, iconY + 2f, 1.2f, WHITE);
-            drawLine(canvas, iconX - .5f, iconY + 2f, iconX + 3f, iconY - 2.5f, 1.2f, WHITE);
+        float iconX = large ? right - 7f : center;
+        float iconY = large ? bottom - 7f : top + height * .65f;
+        drawStatusMark(canvas, status, iconX, iconY, 1f);
+    }
+
+    private void drawStatusMark(Canvas canvas, SeatStatus status, float x, float y, float size) {
+        if (status == SeatStatus.BOOKED) {
+            float radius = 2f * size;
+            drawLine(canvas, x - radius, y - radius, x + radius, y + radius, 1.1f * size, MUTED_TEXT);
+            drawLine(canvas, x - radius, y + radius, x + radius, y - radius, 1.1f * size, MUTED_TEXT);
+        } else if (status == SeatStatus.SELECTED) {
+            drawLine(canvas, x - 2.5f * size, y, x - .5f * size, y + 2f * size, 1.2f * size, WHITE);
+            drawLine(canvas, x - .5f * size, y + 2f * size, x + 3f * size, y - 2.5f * size,
+                    1.2f * size, WHITE);
         }
     }
 

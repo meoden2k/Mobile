@@ -18,4 +18,16 @@ final class Seat {
         this.top = top;
         this.width = width;
     }
+
+    boolean contains(float x, float y) {
+        float right = left + width;
+        float bottom = top + CinemaLayout.SEAT_HEIGHT;
+        if (x < left || x > right || y < top || y > bottom) {
+            return false;
+        }
+        float radius = CinemaLayout.SEAT_CORNER_RADIUS;
+        float dx = x - Math.max(left + radius, Math.min(x, right - radius));
+        float dy = y - Math.max(top + radius, Math.min(y, bottom - radius));
+        return dx * dx + dy * dy <= radius * radius;
+    }
 }

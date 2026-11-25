@@ -10,10 +10,15 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String SELECTED_SEATS_KEY = "selectedSeatIds";
+
+    private final Set<String> selectedSeatIds = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,6 +37,21 @@ public class MainActivity extends AppCompatActivity {
         });
 
         CinemaMapView seatMap = findViewById(R.id.cinema_map);
-        seatMap.setSelectedSeatIds(new HashSet<>(Arrays.asList("H08", "H09")));
+        ArrayList<String> restored = savedInstanceState == null ? null
+                : savedInstanceState.getStringArrayList(SELECTED_SEATS_KEY);
+        selectedSeatIds.addAll(restored != null ? restored : Arrays.asList("H08", "H09"));
+        seatMap.setSelectedSeatIds(selectedSeatIds);
+        seatMap.setOnSeatTapListener(seat -> {
+            if (!selectedSeatIds.remove(seat.id)) {
+                selectedSeatIds.add(seat.id);
+            }
+            seatMap.setSelectedSeatIds(selectedSeatIds);
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList(SELECTED_SEATS_KEY, new ArrayList<>(selectedSeatIds));
     }
 }

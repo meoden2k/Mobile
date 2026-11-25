@@ -9,6 +9,8 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class CinemaLayoutTest {
@@ -35,5 +37,23 @@ public class CinemaLayoutTest {
         assertTrue(cinema.findSeat("H05").booked);
         assertFalse(cinema.findSeat("H08").booked);
         assertFalse(cinema.findSeat("H09").booked);
+    }
+
+    @Test
+    public void hitTestMatchesSeatEdgesAndKeepsGapsEmpty() {
+        CinemaLayout cinema = CinemaLayout.createDemo();
+        Seat single = cinema.findSeat("A08");
+        float rowCenter = single.top + CinemaLayout.SEAT_HEIGHT / 2f;
+        assertSame(single, cinema.seatAt(single.left + single.width, rowCenter));
+        assertNull(cinema.seatAt(single.left + single.width + .1f, rowCenter));
+        assertNull(cinema.seatAt(single.left, single.top));
+        assertNull(cinema.seatAt(single.left + single.width + 12f, rowCenter));
+
+        Seat couple = cinema.findSeat("K04");
+        float coupleCenter = couple.top + CinemaLayout.SEAT_HEIGHT / 2f;
+        assertSame(couple, cinema.seatAt(couple.left + 1f, coupleCenter));
+        assertSame(couple, cinema.seatAt(couple.left + couple.width - 1f, coupleCenter));
+        assertSame(cinema.findSeat("H05"),
+                cinema.seatAt(cinema.findSeat("H05").left + 7f, CinemaLayout.rowTop(7) + 7f));
     }
 }

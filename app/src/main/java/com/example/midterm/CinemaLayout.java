@@ -15,6 +15,7 @@ final class CinemaLayout {
     static final float SEAT_PITCH = 19f;
     static final float SEAT_GAP = 4f;
     static final float SEAT_HEIGHT = 15f;
+    static final float SEAT_CORNER_RADIUS = 3.5f;
     static final float AISLE_WIDTH = 20f;
 
     final List<Seat> seats;
@@ -72,5 +73,15 @@ final class CinemaLayout {
             }
         }
         throw new IllegalArgumentException("Unknown seat " + id);
+    }
+
+    Seat seatAt(float x, float y) {
+        for (int index = 0; index < seats.size(); index++) {
+            Seat seat = seats.get(index);
+            if (seat.contains(x, y)) {
+                return seat;
+            }
+        }
+        return null;
     }
 }

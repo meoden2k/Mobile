@@ -11,5 +11,5 @@
     <string name="cinema_available">Trống</string>
     <string name="cinema_booked">Đã đặt</string>
     <string name="cinema_selected">Đang chọn</string>
-    <string name="cinema_content_description">Sơ đồ phòng chiếu, %1$d ghế từ hàng A đến L. Hàng A đến G là ghế thường, H đến J là ghế VIP, K và L là ghế đôi. Dấu nhân biểu thị ghế đã đặt và dấu tích biểu thị ghế đang chọn.</string>
+    <string name="cinema_content_description">Sơ đồ phòng chiếu, %1$d ghế từ hàng A đến L, đang chọn %2$d ghế. Hàng A đến G là ghế thường, H đến J là ghế VIP, K và L là ghế đôi. Dấu nhân biểu thị ghế đã đặt và dấu tích biểu thị ghế đang chọn.</string>
 </resources>
