@@ -1,7 +1,15 @@
 package com.example.midterm;
 
 final class Seat {
-    enum Type { STANDARD, VIP, COUPLE }
+    enum Type {
+        STANDARD(80_000), VIP(110_000), COUPLE(160_000);
+
+        final int priceVnd;
+
+        Type(int priceVnd) {
+            this.priceVnd = priceVnd;
+        }
+    }
 
     final String id;
     final Type type;

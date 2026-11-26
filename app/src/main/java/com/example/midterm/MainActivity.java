@@ -13,12 +13,15 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
     private static final String SELECTED_SEATS_KEY = "selectedSeatIds";
 
     private final Set<String> selectedSeatIds = new HashSet<>();
+    private CinemaMapView seatMap;
+    private SelectedSeatsSheet selectedSeatsSheet;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,17 +39,40 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        CinemaMapView seatMap = findViewById(R.id.cinema_map);
+        seatMap = findViewById(R.id.cinema_map);
         ArrayList<String> restored = savedInstanceState == null ? null
                 : savedInstanceState.getStringArrayList(SELECTED_SEATS_KEY);
         selectedSeatIds.addAll(restored != null ? restored : Arrays.asList("H08", "H09"));
-        seatMap.setSelectedSeatIds(selectedSeatIds);
+        selectedSeatsSheet = new SelectedSeatsSheet(
+                findViewById(R.id.seat_coordinator), findViewById(R.id.selected_seats_sheet),
+                seat -> {
+                    if (selectedSeatIds.contains(seat.id)) {
+                        seatMap.focusOnSeat(seat);
+                    }
+                },
+                seat -> {
+                    if (selectedSeatIds.remove(seat.id)) {
+                        renderSelection();
+                    }
+                });
+        renderSelection();
         seatMap.setOnSeatTapListener(seat -> {
             if (!selectedSeatIds.remove(seat.id)) {
                 selectedSeatIds.add(seat.id);
             }
-            seatMap.setSelectedSeatIds(selectedSeatIds);
+            renderSelection();
         });
+    }
+
+    private void renderSelection() {
+        seatMap.setSelectedSeatIds(selectedSeatIds);
+        List<Seat> selection = new ArrayList<>(selectedSeatIds.size());
+        for (Seat seat : seatMap.seats()) {
+            if (selectedSeatIds.contains(seat.id)) {
+                selection.add(seat);
+            }
+        }
+        selectedSeatsSheet.showSelection(selection);
     }
 
     @Override

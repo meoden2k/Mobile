@@ -11,3 +11,4 @@
 | 25/11/2026 | Sửa lỗi không chạy được app trong Android Studio | Sửa lỗi thiếu `jlink.exe` bằng cách chuyển Gradle sang JetBrains JDK 25, rồi xác nhận Run mở được app trên emulator. |
 | 25/11/2026 | Hướng dẫn tôi thực thiện giai đoạn 2 đi | Thêm kéo, zoom hai ngón và chạm chọn ghế trên Canvas, rồi kiểm tra chạy thành công trên emulator. |
 | 25/11/2026 | Trên giải lập không thực hiện zoom được, giúp tôi kiểm tra xem zoom có hoạt động chưa | Kiểm thử tự động trên emulator xác nhận zoom hai ngón và chạm chọn ghế sau khi zoom hoạt động. |
+| 26/11/2026 | Hướng dẫn tôi thực hiện giai đoạn 3 đi | Hướng dẫn thêm Bottom Sheet có danh sách cuộn, tổng tiền, định vị và bỏ ghế, đồng thời kiểm thử đồng bộ với Canvas trên emulator. |

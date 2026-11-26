@@ -3,4 +3,10 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="cinema_window">#FF0B111B</color>
+    <color name="seat_sheet_surface">#FF192332</color>
+    <color name="seat_sheet_text">#FFF3F7FB</color>
+    <color name="seat_sheet_muted">#FFB8C2CF</color>
+    <color name="seat_sheet_divider">#FF344356</color>
+    <color name="seat_sheet_accent">#FF5EEAD4</color>
+    <color name="seat_sheet_remove">#FFFFA8AE</color>
 </resources>

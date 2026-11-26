@@ -4,12 +4,21 @@
     <string name="cinema_summary">%1$d ghế · %2$d hàng</string>
     <string name="cinema_screen">MÀN CHIẾU</string>
     <string name="cinema_legend">Chú thích</string>
-    <string name="cinema_details">Chi tiết ghế</string>
     <string name="cinema_standard">Ghế thường</string>
     <string name="cinema_vip">VIP</string>
     <string name="cinema_couple">Ghế đôi</string>
-    <string name="cinema_available">Trống</string>
     <string name="cinema_booked">Đã đặt</string>
     <string name="cinema_selected">Đang chọn</string>
     <string name="cinema_content_description">Sơ đồ phòng chiếu, %1$d ghế từ hàng A đến L, đang chọn %2$d ghế. Hàng A đến G là ghế thường, H đến J là ghế VIP, K và L là ghế đôi. Dấu nhân biểu thị ghế đã đặt và dấu tích biểu thị ghế đang chọn.</string>
+    <string name="seat_sheet_count">Đã chọn %1$d ghế</string>
+    <string name="seat_sheet_total">Tổng %1$s</string>
+    <string name="seat_sheet_expand">Mở danh sách</string>
+    <string name="seat_sheet_collapse">Thu gọn</string>
+    <string name="seat_sheet_summary_accessibility">%1$s. %2$s. %3$s</string>
+    <string name="seat_sheet_empty">Chạm vào ghế trống trên sơ đồ để chọn.</string>
+    <string name="seat_sheet_locate">Định vị</string>
+    <string name="seat_sheet_remove">Bỏ</string>
+    <string name="seat_sheet_row_details">%1$s · %2$s</string>
+    <string name="seat_sheet_locate_accessibility">Định vị ghế %1$s. %2$s</string>
+    <string name="seat_sheet_remove_accessibility">Bỏ ghế %1$s</string>
 </resources>

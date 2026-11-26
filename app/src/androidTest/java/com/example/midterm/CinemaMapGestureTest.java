@@ -78,7 +78,7 @@ public class CinemaMapGestureTest {
         }
     }
 
-    private static final class TouchInput {
+    static final class TouchInput {
         private final CinemaMapView view;
         private final float scale;
         private final float offsetX;
@@ -88,8 +88,8 @@ public class CinemaMapGestureTest {
         TouchInput(CinemaMapView view) {
             this.view = view;
             boolean landscape = view.getWidth() > view.getHeight() * 1.15f;
-            float width = landscape ? 680f : 360f;
-            float height = landscape ? 415f : 568f;
+            float width = landscape ? CinemaMapView.LANDSCAPE_WIDTH : CinemaMapView.PORTRAIT_WIDTH;
+            float height = landscape ? CinemaMapView.LANDSCAPE_HEIGHT : CinemaMapView.PORTRAIT_HEIGHT;
             float margin = 8f * view.getResources().getDisplayMetrics().density;
             scale = Math.min((view.getWidth() - 2f * margin) / width,
                     (view.getHeight() - 2f * margin) / height);
