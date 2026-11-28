@@ -89,7 +89,7 @@ public class SelectedSeatsSheetTest {
         }
     }
 
-    private static void assertSelection(ActivityScenario<MainActivity> scenario, int count, int total) {
+    static void assertSelection(ActivityScenario<MainActivity> scenario, int count, int total) {
         scenario.onActivity(activity -> {
             CinemaMapView map = activity.findViewById(R.id.cinema_map);
             TextView countView = activity.findViewById(R.id.seat_sheet_count);
@@ -103,12 +103,12 @@ public class SelectedSeatsSheetTest {
         });
     }
 
-    private static void openSheet(ActivityScenario<MainActivity> scenario) {
+    static void openSheet(ActivityScenario<MainActivity> scenario) {
         onView(withId(R.id.seat_sheet_header)).perform(click());
         waitForSheetState(scenario, BottomSheetBehavior.STATE_EXPANDED);
     }
 
-    private static void waitForSheetState(ActivityScenario<MainActivity> scenario, int state) {
+    static void waitForSheetState(ActivityScenario<MainActivity> scenario, int state) {
         AtomicBoolean reached = new AtomicBoolean();
         long deadline = SystemClock.uptimeMillis() + 8_000L;
         while (SystemClock.uptimeMillis() < deadline) {
@@ -124,7 +124,7 @@ public class SelectedSeatsSheetTest {
         fail("Bottom Sheet did not reach state " + state);
     }
 
-    private static String format(int amount) {
+    static String format(int amount) {
         return NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN")).format(amount);
     }
 }

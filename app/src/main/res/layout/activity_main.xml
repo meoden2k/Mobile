@@ -12,11 +12,64 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <com.example.midterm.CinemaMapView
-            android:id="@+id/cinema_map"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="@dimen/seat_sheet_peek" />
+            android:layout_marginBottom="@dimen/seat_sheet_peek"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+
+                <Button
+                    android:id="@+id/seat_filter_button"
+                    style="@style/Widget.Midterm.MapTool" />
+
+                <Button
+                    android:id="@+id/seat_filter_clear"
+                    style="@style/Widget.Midterm.MapTool"
+                    android:text="@string/seat_filter_clear"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/seat_legend_button"
+                    style="@style/Widget.Midterm.MapTool"
+                    android:text="@string/cinema_legend" />
+
+                <Button
+                    android:id="@+id/seat_reset_view"
+                    style="@style/Widget.Midterm.MapTool"
+                    android:text="@string/seat_reset_view" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <com.example.midterm.CinemaMapView
+                    android:id="@+id/cinema_map"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/seat_filter_empty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/seat_tools_surface"
+                    android:padding="12dp"
+                    android:text="@string/seat_filter_empty"
+                    android:textColor="@color/seat_sheet_text"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
 
         <include layout="@layout/selected_seats_sheet" />
 

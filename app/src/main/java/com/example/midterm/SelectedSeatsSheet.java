@@ -18,6 +18,7 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 final class SelectedSeatsSheet {
     private final BottomSheetBehavior<View> behavior;
@@ -32,7 +33,7 @@ final class SelectedSeatsSheet {
     private final NumberFormat priceFormat = NumberFormat.getCurrencyInstance(
             Locale.forLanguageTag("vi-VN"));
 
-    SelectedSeatsSheet(View coordinator, View sheet, Consumer<Seat> onLocate, Consumer<Seat> onRemove) {
+    SelectedSeatsSheet(View coordinator, View sheet, Predicate<Seat> onLocate, Consumer<Seat> onRemove) {
         behavior = BottomSheetBehavior.from(sheet);
         behavior.setGestureInsetBottomIgnored(true);
         header = sheet.findViewById(R.id.seat_sheet_header);
@@ -44,8 +45,9 @@ final class SelectedSeatsSheet {
         toggle = sheet.findViewById(R.id.seat_sheet_toggle);
 
         adapter = new SeatAdapter(seat -> {
-            onLocate.accept(seat);
-            behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            if (onLocate.test(seat)) {
+                behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            }
         }, onRemove);
         list.setLayoutManager(new LinearLayoutManager(sheet.getContext()));
         list.setAdapter(adapter);

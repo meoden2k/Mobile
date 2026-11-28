@@ -87,9 +87,8 @@ public class CinemaMapGestureTest {
 
         TouchInput(CinemaMapView view) {
             this.view = view;
-            boolean landscape = view.getWidth() > view.getHeight() * 1.15f;
-            float width = landscape ? CinemaMapView.LANDSCAPE_WIDTH : CinemaMapView.PORTRAIT_WIDTH;
-            float height = landscape ? CinemaMapView.LANDSCAPE_HEIGHT : CinemaMapView.PORTRAIT_HEIGHT;
+            float width = CinemaMapView.MAP_WIDTH;
+            float height = CinemaMapView.MAP_HEIGHT;
             float margin = 8f * view.getResources().getDisplayMetrics().density;
             scale = Math.min((view.getWidth() - 2f * margin) / width,
                     (view.getHeight() - 2f * margin) / height);

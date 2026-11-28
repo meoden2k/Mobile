@@ -13,3 +13,4 @@
 | 25/11/2026 | Trên giải lập không thực hiện zoom được, giúp tôi kiểm tra xem zoom có hoạt động chưa | Kiểm thử tự động trên emulator xác nhận zoom hai ngón và chạm chọn ghế sau khi zoom hoạt động. |
 | 26/11/2026 | Hướng dẫn tôi thực hiện giai đoạn 3 đi | Hướng dẫn thêm Bottom Sheet có danh sách cuộn, tổng tiền, định vị và bỏ ghế, đồng thời kiểm thử đồng bộ với Canvas trên emulator. |
 | 26/11/2026 | Viết giúp tôi file README.md để hướng dẫn cách cài đặt lại đồ án này đi | Viết hướng dẫn cài và chạy trên Windows, rồi xác minh build APK và kiểm thử đơn vị từ bản sao sạch. |
+| 28/11/2026 | Hướng dẫn tôi thực thiện giai đoạn 4 đi | Hướng dẫn thêm bộ lọc, chú thích và Reset View, rồi kiểm thử giữ bộ lọc và lựa chọn khi xoay màn hình trên emulator. |

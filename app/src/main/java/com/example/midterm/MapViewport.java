@@ -59,6 +59,11 @@ final class MapViewport {
                 (top + bottom) / 2f - worldY * newScale);
     }
 
+    void resetStep(float startScale, float startX, float startY, float progress) {
+        float remaining = 1f - progress;
+        apply(1f + (startScale - 1f) * remaining, startX * remaining, startY * remaining);
+    }
+
     private boolean apply(float newScale, float x, float y) {
         // Constrain the transformed map so it always covers the visible viewport.
         float newX = clamp(x, right * (1f - newScale), left * (1f - newScale));
