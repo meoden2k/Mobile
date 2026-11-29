@@ -2,6 +2,7 @@ package com.example.midterm;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -21,7 +22,6 @@ import java.util.function.Consumer;
 public final class CinemaMapView extends View implements MapGestures.Listener {
     private enum SeatStatus { AVAILABLE, BOOKED, SELECTED }
 
-    static final float MAP_WIDTH = 360f;
     static final float MAP_HEIGHT = 405f;
     private static final float LABEL_ZOOM = 2f;
     private static final float FOCUS_ZOOM = 2.5f;
@@ -45,7 +45,6 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path screenCurve = new Path();
     private final CinemaLayout cinema = CinemaLayout.createDemo();
-    private final List<Seat> seats = cinema.seats;
     private final MapViewport viewport = new MapViewport(14f, 78f, 340f, 393f);
     private final MapGestures gestures;
     private final String[] rowLabels = new String[CinemaLayout.ROWS.length()];
@@ -61,11 +60,13 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
 
     private Set<String> selectedSeatIds = Collections.emptySet();
     private SeatFilter filter = SeatFilter.ALL;
-    private List<Seat> visibleSeats = seats;
+    private List<Seat> visibleSeats = cinema.seats;
     private Consumer<Seat> seatTapListener;
     private Seat tappedSeat;
     private Seat focusedSeat;
     private ValueAnimator resetAnimator;
+    private float roomWidth = CinemaLayout.ROOM_WIDTH;
+    private boolean landscape;
     private float frameScale;
     private float frameX;
     private float frameY;
@@ -78,7 +79,7 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
         }
 
         heading = context.getString(R.string.cinema_heading);
-        roomSummary = context.getString(R.string.cinema_summary, seats.size(), rowLabels.length);
+        roomSummary = context.getString(R.string.cinema_summary, cinema.seats.size(), rowLabels.length);
         screenLabel = context.getString(R.string.cinema_screen);
         standardLabel = context.getString(R.string.cinema_standard);
         vipLabel = context.getString(R.string.cinema_vip);
@@ -102,21 +103,26 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
         }
         selectedSeatIds = new HashSet<>(seatIds);
         filter = newFilter;
-        visibleSeats = seats;
-        if (filter != SeatFilter.ALL) {
-            visibleSeats = new ArrayList<>();
-            for (Seat seat : seats) {
-                if (isSeatVisible(seat)) {
-                    visibleSeats.add(seat);
-                }
-            }
-        }
+        updateVisibleSeats();
         if (focusedSeat != null
                 && (!seatIds.contains(focusedSeat.id) || !isSeatVisible(focusedSeat))) {
             focusedSeat = null;
         }
         updateContentDescription();
         invalidate();
+    }
+
+    private void updateVisibleSeats() {
+        if (filter == SeatFilter.ALL) {
+            visibleSeats = cinema.seats;
+            return;
+        }
+        visibleSeats = new ArrayList<>();
+        for (Seat seat : cinema.seats) {
+            if (isSeatVisible(seat)) {
+                visibleSeats.add(seat);
+            }
+        }
     }
 
     boolean isSeatVisible(Seat seat) {
@@ -132,7 +138,7 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
     }
 
     List<Seat> seats() {
-        return seats;
+        return cinema.seats;
     }
 
     void focusOnSeat(Seat seat) {
@@ -179,18 +185,42 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
 
     private void updateContentDescription() {
         setContentDescription(getResources().getString(
-                R.string.cinema_content_description, seats.size(), selectedSeatIds.size()));
+                R.string.cinema_content_description, cinema.seats.size(), selectedSeatIds.size()));
+    }
+
+    static float roomWidthFor(float availableWidth, float availableHeight) {
+        return Math.max(CinemaLayout.ROOM_WIDTH, availableWidth * MAP_HEIGHT / availableHeight);
     }
 
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
         float margin = 8f * getResources().getDisplayMetrics().density;
-        frameScale = Math.min((width - 2f * margin) / MAP_WIDTH,
-                (height - 2f * margin) / MAP_HEIGHT);
-        frameX = (width - MAP_WIDTH * frameScale) / 2f;
-        frameY = (height - MAP_HEIGHT * frameScale) / 2f;
         gestures.reset();
+        float availableWidth = width - 2f * margin;
+        float availableHeight = height - 2f * margin;
+        if (availableWidth <= 0f || availableHeight <= 0f) {
+            frameScale = 0f;
+            return;
+        }
+        float newWidth = roomWidthFor(availableWidth, availableHeight);
+        boolean newLandscape = getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        if (newWidth != roomWidth || newLandscape != landscape) {
+            cancelReset();
+            focusedSeat = null;
+            roomWidth = newWidth;
+            landscape = newLandscape;
+            viewport.setExtraWidth(roomWidth - CinemaLayout.ROOM_WIDTH);
+            if (landscape) {
+                int lastRow = CinemaLayout.ROWS.length() - 1;
+                viewport.showLandscape((CinemaLayout.rowTop(0) + CinemaLayout.rowTop(lastRow)
+                        + CinemaLayout.SEAT_HEIGHT) / 2f);
+            }
+        }
+        frameScale = Math.min(availableWidth / roomWidth, availableHeight / MAP_HEIGHT);
+        frameX = (width - CinemaLayout.ROOM_WIDTH * frameScale) / 2f;
+        frameY = (height - MAP_HEIGHT * frameScale) / 2f;
     }
 
     @Override
@@ -238,21 +268,23 @@ public final class CinemaMapView extends View implements MapGestures.Listener {
         canvas.save();
         canvas.translate(frameX, frameY);
         canvas.scale(frameScale, frameScale);
-        drawPanel(canvas);
-        drawText(canvas, heading, 21f, 46f, 27f, TEXT, false);
-        drawText(canvas, roomSummary, 21f, 67f, 13f, MUTED_TEXT, false);
+        float panelLeft = (CinemaLayout.ROOM_WIDTH - roomWidth) / 2f;
+        drawPanel(canvas, panelLeft);
+        drawText(canvas, heading, panelLeft + 21f, 46f, 27f, TEXT, false);
+        drawText(canvas, roomSummary, panelLeft + 21f, 67f, 13f, MUTED_TEXT, false);
         drawMap(canvas);
         canvas.restore();
     }
 
-    private void drawPanel(Canvas canvas) {
+    private void drawPanel(Canvas canvas, float left) {
+        float right = left + roomWidth;
         shapePaint.setStyle(Paint.Style.FILL);
         shapePaint.setColor(PANEL);
-        canvas.drawRoundRect(0f, 0f, MAP_WIDTH, MAP_HEIGHT, 23f, 23f, shapePaint);
+        canvas.drawRoundRect(left, 0f, right, MAP_HEIGHT, 23f, 23f, shapePaint);
         shapePaint.setColor(DIVIDER);
         shapePaint.setStyle(Paint.Style.STROKE);
         shapePaint.setStrokeWidth(1f);
-        canvas.drawRoundRect(.5f, .5f, MAP_WIDTH - .5f, MAP_HEIGHT - .5f, 23f, 23f, shapePaint);
+        canvas.drawRoundRect(left + .5f, .5f, right - .5f, MAP_HEIGHT - .5f, 23f, 23f, shapePaint);
     }
 
     private void drawMap(Canvas canvas) {

@@ -1,5 +1,7 @@
 package com.example.midterm;
 
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static com.example.midterm.SeatMapToolsTest.rotate;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -22,6 +25,8 @@ public class CinemaMapGestureTest {
     @Test
     public void selectsCorrectSeatsAfterPinchAndDragAndIgnoresBookedSeats() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            rotate(scenario, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                    Configuration.ORIENTATION_PORTRAIT);
             scenario.onActivity(activity -> {
                 CinemaMapView view = activity.findViewById(R.id.cinema_map);
                 List<String> taps = new ArrayList<>();
@@ -38,17 +43,17 @@ public class CinemaMapGestureTest {
                 input.drag(155f, 230f, 180f, 245f);
                 assertTrue(taps.isEmpty());
 
-                CinemaLayout cinema = CinemaLayout.createDemo();
-                Seat single = cinema.findSeat("E06");
+                Seat single = displayedSeat(view, "E06");
                 input.tap(2f * (single.left + single.width - .25f) - 130f,
                         2f * (single.top + 7.5f) - 215f);
 
                 input.drag(170f, 360f, 170f, 150f);
-                Seat couple = cinema.findSeat("K04");
+                Seat couple = displayedSeat(view, "K04");
                 float coupleScreenY = 2f * (couple.top + 7.5f) - 393f;
                 input.tap(2f * (couple.left + couple.width - 1f) - 130f, coupleScreenY);
-                input.tap(2f * 206f - 130f, coupleScreenY);
-                Seat booked = cinema.findSeat("K02");
+                float aisle = (couple.left + couple.width + displayedSeat(view, "K05").left) / 2f;
+                input.tap(2f * aisle - 130f, coupleScreenY);
+                Seat booked = displayedSeat(view, "K02");
                 input.tap(2f * (booked.left + 7f) - 130f, coupleScreenY);
 
                 assertEquals(Arrays.asList("E06", "K04"), taps);
@@ -58,10 +63,12 @@ public class CinemaMapGestureTest {
 
     @Test
     public void togglesSelectionAndRetainsItOnActivityRecreation() {
-        Seat seat = CinemaLayout.createDemo().findSeat("A07");
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            rotate(scenario, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                    Configuration.ORIENTATION_PORTRAIT);
             scenario.onActivity(activity -> {
                 CinemaMapView view = activity.findViewById(R.id.cinema_map);
+                Seat seat = displayedSeat(view, "A07");
                 new TouchInput(view).tap(seat.left + 7f, seat.top + 7f);
                 assertEquals(activity.getString(R.string.cinema_content_description, 154, 3),
                         view.getContentDescription().toString());
@@ -69,6 +76,7 @@ public class CinemaMapGestureTest {
             scenario.recreate();
             scenario.onActivity(activity -> {
                 CinemaMapView view = activity.findViewById(R.id.cinema_map);
+                Seat seat = displayedSeat(view, "A07");
                 assertEquals(activity.getString(R.string.cinema_content_description, 154, 3),
                         view.getContentDescription().toString());
                 new TouchInput(view).tap(seat.left + 7f, seat.top + 7f);
@@ -78,7 +86,13 @@ public class CinemaMapGestureTest {
         }
     }
 
+    static Seat displayedSeat(CinemaMapView map, String id) {
+        return map.seats().stream().filter(seat -> seat.id.equals(id)).findFirst()
+                .orElseThrow(() -> new AssertionError("Missing seat " + id));
+    }
+
     static final class TouchInput {
+        final float roomWidth;
         private final CinemaMapView view;
         private final float scale;
         private final float offsetX;
@@ -87,13 +101,14 @@ public class CinemaMapGestureTest {
 
         TouchInput(CinemaMapView view) {
             this.view = view;
-            float width = CinemaMapView.MAP_WIDTH;
             float height = CinemaMapView.MAP_HEIGHT;
             float margin = 8f * view.getResources().getDisplayMetrics().density;
-            scale = Math.min((view.getWidth() - 2f * margin) / width,
-                    (view.getHeight() - 2f * margin) / height);
+            float availableWidth = view.getWidth() - 2f * margin;
+            float availableHeight = view.getHeight() - 2f * margin;
+            roomWidth = CinemaMapView.roomWidthFor(availableWidth, availableHeight);
+            scale = Math.min(availableWidth / roomWidth, availableHeight / height);
             assertTrue("The seat map must be laid out before sending touches", scale > 0f);
-            offsetX = (view.getWidth() - width * scale) / 2f;
+            offsetX = (view.getWidth() - CinemaLayout.ROOM_WIDTH * scale) / 2f;
             offsetY = (view.getHeight() - height * scale) / 2f;
         }
 

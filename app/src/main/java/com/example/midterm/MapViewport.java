@@ -3,9 +3,11 @@ package com.example.midterm;
 final class MapViewport {
     static final float MAX_SCALE = 4f;
 
-    final float left;
+    private final float mapLeft;
+    private final float mapRight;
+    float left;
     final float top;
-    final float right;
+    float right;
     final float bottom;
 
     private float scale = 1f;
@@ -13,6 +15,8 @@ final class MapViewport {
     private float offsetY;
 
     MapViewport(float left, float top, float right, float bottom) {
+        mapLeft = left;
+        mapRight = right;
         this.left = left;
         this.top = top;
         this.right = right;
@@ -64,9 +68,22 @@ final class MapViewport {
         apply(1f + (startScale - 1f) * remaining, startX * remaining, startY * remaining);
     }
 
+    void setExtraWidth(float extraWidth) {
+        left = mapLeft - extraWidth / 2f;
+        right = mapRight + extraWidth / 2f;
+        apply(1f, 0f, 0f);
+    }
+
+    void showLandscape(float worldY) {
+        float zoom = Math.min(3f, .8f * (right - left) / (mapRight - mapLeft));
+        centerOn((mapLeft + mapRight) / 2f, worldY, zoom);
+    }
+
     private boolean apply(float newScale, float x, float y) {
-        // Constrain the transformed map so it always covers the visible viewport.
-        float newX = clamp(x, right * (1f - newScale), left * (1f - newScale));
+        float minX = right - mapRight * newScale;
+        float maxX = left - mapLeft * newScale;
+        // Center the map horizontally when it fits, and allow panning when it overflows.
+        float newX = minX <= maxX ? clamp(x, minX, maxX) : (minX + maxX) / 2f;
         float newY = clamp(y, bottom * (1f - newScale), top * (1f - newScale));
         if (newScale == scale && newX == offsetX && newY == offsetY) {
             return false;

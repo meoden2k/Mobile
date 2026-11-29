@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class MapViewportTest {
     private static final float EPSILON = .001f;
@@ -35,6 +36,27 @@ public class MapViewportTest {
         assertEquals(viewport.right, viewport.worldX(viewport.right), EPSILON);
         assertEquals(viewport.bottom, viewport.worldY(viewport.bottom), EPSILON);
         viewport.zoom(170f, 220f, 170f, 220f, .1f);
+        assertEquals(1f, viewport.scale(), EPSILON);
+        assertEquals(0f, viewport.offsetX(), EPSILON);
+        assertEquals(0f, viewport.offsetY(), EPSILON);
+    }
+
+    @Test
+    public void landscapeZoomCentersTheMapAndLetsUsersReachEveryRow() {
+        MapViewport viewport = new MapViewport(14f, 78f, 340f, 393f);
+        viewport.setExtraWidth(1000f);
+        viewport.showLandscape(263f);
+
+        assertEquals(3f, viewport.scale(), EPSILON);
+        assertEquals(177f, viewport.worldX((viewport.left + viewport.right) / 2f), EPSILON);
+        assertEquals(263f, viewport.worldY((viewport.top + viewport.bottom) / 2f), EPSILON);
+        assertFalse(viewport.pan(50f, 0f));
+        assertTrue(viewport.pan(0f, 10000f));
+        assertEquals(78f, viewport.worldY(viewport.top), EPSILON);
+        assertTrue(viewport.pan(0f, -10000f));
+        assertEquals(393f, viewport.worldY(viewport.bottom), EPSILON);
+
+        viewport.resetStep(viewport.scale(), viewport.offsetX(), viewport.offsetY(), 1f);
         assertEquals(1f, viewport.scale(), EPSILON);
         assertEquals(0f, viewport.offsetX(), EPSILON);
         assertEquals(0f, viewport.offsetY(), EPSILON);

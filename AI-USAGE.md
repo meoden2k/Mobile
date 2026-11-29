@@ -14,3 +14,4 @@
 | 26/11/2026 | Hướng dẫn tôi thực hiện giai đoạn 3 đi | Hướng dẫn thêm Bottom Sheet có danh sách cuộn, tổng tiền, định vị và bỏ ghế, đồng thời kiểm thử đồng bộ với Canvas trên emulator. |
 | 26/11/2026 | Viết giúp tôi file README.md để hướng dẫn cách cài đặt lại đồ án này đi | Viết hướng dẫn cài và chạy trên Windows, rồi xác minh build APK và kiểm thử đơn vị từ bản sao sạch. |
 | 28/11/2026 | Hướng dẫn tôi thực thiện giai đoạn 4 đi | Hướng dẫn thêm bộ lọc, chú thích và Reset View, rồi kiểm thử giữ bộ lọc và lựa chọn khi xoay màn hình trên emulator. |
+| 29/11/2026 | Khi tôi dùng điện thoại để thử chức năng quay ngang màn hình thì giao diện bị lỗi rồi, hãy hãy kiểm tra và sửa lại giúp tôi | Sửa chế độ ngang bằng cách phóng to sơ đồ đồng đều và kiểm tra chạm chọn, định vị ghế trên emulator. |

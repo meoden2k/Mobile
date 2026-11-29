@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 final class CinemaLayout {
+    static final float ROOM_WIDTH = 360f;
     static final String ROWS = "ABCDEFGHIJKL";
     static final int UNITS_PER_ROW = 14;
     static final int UNITS_BEFORE_AISLE = 8;

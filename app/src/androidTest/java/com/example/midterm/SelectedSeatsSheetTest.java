@@ -1,5 +1,7 @@
 package com.example.midterm;
 
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.TextView;
@@ -25,6 +27,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static com.example.midterm.SeatMapToolsTest.rotate;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -34,6 +37,8 @@ public class SelectedSeatsSheetTest {
     @Test
     public void locateAndRemoveStayInSyncWithTheMapAndTotal() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            rotate(scenario, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                    Configuration.ORIENTATION_PORTRAIT);
             assertSelection(scenario, 2, 220_000);
             openSheet(scenario);
             onView(withContentDescription("Định vị ghế H08. VIP · " + format(110_000)))
